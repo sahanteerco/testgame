@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>استبانة اختبار المستخدم وتحليل التعليقات</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --border: #dbe2ea;
+      --soft: #eef4ff;
+      --danger: #b91c1c;
+      --warning: #92400e;
+      --success: #166534;
+      --shadow: 0 10px 30px rgba(31, 41, 55, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Tahoma, Arial, sans-serif;
+      background: linear-gradient(135deg, #edf4ff 0%, #f8fafc 45%, #fff7ed 100%);
+      color: var(--text);
+      line-height: 1.8;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 16px 60px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1d4ed8, #2563eb 55%, #38bdf8);
+      color: #fff;
+      border-radius: 24px;
+      padding: 28px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      left: -80px;
+      top: -80px;
+    }
+
+    h1, h2, h3 {
+      margin-top: 0;
+    }
+
+    h1 {
+      font-size: 30px;
+      margin-bottom: 8px;
+    }
+
+    .hero p {
+      max-width: 850px;
+      margin: 0;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      margin: 18px 0;
+      box-shadow: var(--shadow);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 54px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 7px;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    input[type="text"], input[type="date"], textarea, select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      transition: border 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="text"]:focus, input[type="date"]:focus, textarea:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+
+    textarea {
+      min-height: 96px;
+      resize: vertical;
+    }
+
+    .radio-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 9px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      user-select: none;
+      font-weight: 600;
+    }
+
+    .pill input {
+      accent-color: var(--primary);
+    }
+
+    .other-wrap {
+      margin-top: 10px;
+      display: none;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 12px;
+      vertical-align: top;
+      text-align: right;
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 800;
+      color: #111827;
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .number-cell {
+      width: 52px;
+      text-align: center;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .question-cell {
+      min-width: 270px;
+      font-weight: 700;
+    }
+
+    .rating-cell {
+      min-width: 230px;
+    }
+
+    .rating-options {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      direction: ltr;
+      flex-wrap: wrap;
+    }
+
+    .rating-options label {
+      margin: 0;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .rating-options input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .rating-options span {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      transition: 0.15s;
+    }
+
+    .rating-options input:checked + span {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    .notes-cell {
+      min-width: 220px;
+    }
+
+    .notes-cell input {
+      padding: 9px 10px;
+      font-size: 14px;
+    }
+
+    .scale-note {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #78350f;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-weight: 700;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.15s, opacity 0.15s;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--primary-dark);
+      border: 1px solid #bfdbfe;
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    .analysis-box {
+      display: none;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      padding: 18px;
+      margin-top: 18px;
+    }
+
+    .analysis-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .metric {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .metric .value {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--primary-dark);
+      line-height: 1.2;
+    }
+
+    .metric .label {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-weight: 900;
+      margin-top: 6px;
+    }
+
+    .status.success {
+      color: var(--success);
+      background: #dcfce7;
+    }
+
+    .status.warning {
+      color: var(--warning);
+      background: #fef3c7;
+    }
+
+    .status.danger {
+      color: var(--danger);
+      background: #fee2e2;
+    }
+
+    .analysis-list {
+      margin: 8px 0 0;
+      padding-right: 20px;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: 14px;
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 14px;
+    }
+
+    .required {
+      color: var(--danger);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #111827;
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(12px);
+      transition: 0.25s;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 850px) {
+      .grid, .analysis-grid {
+        grid-template-columns: 1fr;
+      }
+
+      table, thead, tbody, th, td, tr {
+        display: block;
+      }
+
+      thead {
+        display: none;
+      }
+
+      tr {
+        border-bottom: 1px solid var(--border);
+        padding: 12px;
+      }
+
+      td {
+        border: none;
+        padding: 8px 0;
+      }
+
+      td::before {
+        content: attr(data-label);
+        display: block;
+        color: var(--muted);
+        font-weight: 800;
+        margin-bottom: 4px;
+      }
+
+      .number-cell {
+        width: auto;
+        text-align: right;
+      }
+
+      .rating-options {
+        justify-content: flex-end;
+      }
+
+      .hero {
+        padding: 22px;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+      .actions, .toast {
+        display: none !important;
+      }
+      .card, .hero {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+      .hero {
+        background: #fff;
+        color: #111827;
+        border: 1px solid var(--border);
+      }
+      .hero p {
+        color: #374151;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <h1>استبانة اختبار المستخدم وتحليل التعليقات</h1>
+      <p>
+        تستخدم هذه الاستبانة لجمع تعليقات من مستخدمين أو مراجعين بعد تجربة اللعبة، ثم تحويل النتائج إلى قرارات تحسين واضحة ومبنية على الاختبار.
+      </p>
+    </header>
+
+    <form id="surveyForm" autocomplete="on">
+      <section class="card">
+        <div class="section-title">
+          <span class="badge">11.1</span>
+          <h2>استبانة اختبار المستخدم</h2>
+        </div>
+
+        <div class="grid">
+          <div>
+            <label for="participantCode">رمز المشارك <span class="required">*</span></label>
+            <input type="text" id="participantCode" name="participantCode" placeholder="مثال: P01" required />
+          </div>
+
+          <div>
+            <label for="ageGroup">العمر أو الفئة <span class="required">*</span></label>
+            <input type="text" id="ageGroup" name="ageGroup" placeholder="مثال: 8-12 / طالب / مراجع" required />
+          </div>
+
+          <div>
+            <label for="testDate">تاريخ الاختبار <span class="required">*</span></label>
+            <input type="date" id="testDate" name="testDate" required />
+          </div>
+
+          <div>
+            <label for="duration">مدة التجربة <span class="required">*</span></label>
+            <input type="text" id="duration" name="duration" placeholder="مثال: 10 دقائق" required />
+          </div>
+        </div>
+
+        <div class="grid" style="margin-top: 16px;">
+          <div>
+            <label>إصدار اللعبة <span class="required">*</span></label>
+            <div class="radio-row">
+              <label class="pill"><input type="radio" name="gameVersion" value="Prototype" required /> Prototype</label>
+              <label class="pill"><input type="radio" name="gameVersion" value="Final v1" /> Final v1</label>
+              <label class="pill"><input type="radio" name="gameVersion" value="آخر" id="versionOtherRadio" /> آخر</label>
+            </div>
+            <div class="other-wrap" id="versionOtherWrap">
+              <input type="text" id="versionOther" name="versionOther" placeholder="اكتب إصدار اللعبة الآخر" />
+            </div>
+          </div>
+
+          <div>
+            <label>الصعوبة المختبرة <span class="required">*</span></label>
+            <div class="radio-row">
+              <label class="pill"><input type="radio" name="testedDifficulty" value="سهل" required /> سهل</label>
+              <label class="pill"><input type="radio" name="testedDifficulty" value="متوسط" /> متوسط</label>
+              <label class="pill"><input type="radio" name="testedDifficulty" value="صعب" /> صعب</label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-title">
+          <span class="badge">تقييم</span>
+          <h2>أسئلة التقييم من 1 إلى 5</h2>
+        </div>
+        <div class="scale-note">المقياس: 1 = ضعيف جدًا، 2 = ضعيف، 3 = مقبول، 4 = جيد، 5 = ممتاز.</div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>السؤال</th>
+              <th>التقييم</th>
+              <th>ملاحظات</th>
+            </tr>
+          </thead>
+          <tbody id="ratingRows"></tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <div class="section-title">
+          <span class="badge">11.2</span>
+          <h2>أسئلة مفتوحة</h2>
+        </div>
+
+        <div class="grid">
+          <div>
+            <label for="open1">ما أكثر شيء أعجبك في اللعبة؟</label>
+            <textarea id="open1" name="open1" placeholder="اكتب الإجابة هنا..."></textarea>
+          </div>
+
+          <div>
+            <label for="open2">ما أكثر شيء يحتاج إلى تحسين؟</label>
+            <textarea id="open2" name="open2" placeholder="اكتب الإجابة هنا..."></textarea>
+          </div>
+
+          <div>
+            <label for="open3">هل التعليمات كافية؟</label>
+            <textarea id="open3" name="open3" placeholder="اكتب الإجابة هنا..."></textarea>
+          </div>
+
+          <div>
+            <label for="open4">هل كانت الصعوبة مناسبة؟</label>
+            <textarea id="open4" name="open4" placeholder="اكتب الإجابة هنا..."></textarea>
+          </div>
+
+          <div style="grid-column: 1 / -1;">
+            <label for="open5">ما اقتراحك لإصدار أفضل؟</label>
+            <textarea id="open5" name="open5" placeholder="اكتب الاقتراح هنا..."></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-title">
+          <span class="badge">تحليل</span>
+          <h2>تحليل التعليقات وقرارات التحسين</h2>
+        </div>
+        <p class="hint">
+          اضغط على زر الحفظ والتحليل بعد تعبئة الاستبانة، وسيتم إنشاء ملخص سريع يوضح متوسط التقييم والجوانب التي تحتاج إلى تحسين.
+        </p>
+
+        <div class="actions">
+          <button type="submit" class="btn-primary">حفظ وتحليل الإجابة</button>
+          <button type="button" class="btn-outline" id="downloadCsvBtn">تنزيل كل الإجابات CSV</button>
+          <button type="button" class="btn-outline" id="downloadJsonBtn">تنزيل كل الإجابات JSON</button>
+          <button type="button" class="btn-secondary" id="printBtn">طباعة / حفظ PDF</button>
+          <button type="button" class="btn-danger" id="clearBtn">مسح النموذج</button>
+        </div>
+
+        <div class="analysis-box" id="analysisBox">
+          <h3>نتيجة التحليل السريع</h3>
+          <div class="analysis-grid">
+            <div class="metric">
+              <div class="value" id="avgScore">-</div>
+              <div class="label">متوسط التقييم</div>
+            </div>
+            <div class="metric">
+              <div class="value" id="completedQuestions">-</div>
+              <div class="label">عدد الأسئلة المقيمة</div>
+            </div>
+            <div class="metric">
+              <div class="value" id="storedResponses">-</div>
+              <div class="label">الإجابات المحفوظة في هذا المتصفح</div>
+            </div>
+          </div>
+          <p><strong>الحالة العامة:</strong> <span id="statusLabel" class="status">-</span></p>
+          <div>
+            <strong>أولويات التحسين:</strong>
+            <ul class="analysis-list" id="priorityList"></ul>
+          </div>
+          <div style="margin-top: 12px;">
+            <strong>قرارات تحسين مقترحة:</strong>
+            <ul class="analysis-list" id="decisionList"></ul>
+          </div>
+          <div class="footer-note" id="textSummary"></div>
+        </div>
+
+        <div class="footer-note">
+          ملاحظة: هذا الملف يعمل كاستبانة إلكترونية داخل المتصفح. لحفظ الإجابات عند صاحب الاستبانة تلقائيًا من كل المشاركين، يجب ربطه بخدمة مثل Google Sheets أو استخدام Google Forms. أما أزرار التنزيل هنا فتحفظ الإجابات على الجهاز الذي فُتحت منه الاستبانة.
+        </div>
+      </section>
+    </form>
+  </div>
+
+  <div class="toast" id="toast">تم الحفظ</div>
+
+  <script>
+    const questions = [
+      "فهمت هدف اللعبة بسرعة.",
+      "الحركة سهلة وواضحة.",
+      "جمع الجبن ممتع ومفهوم.",
+      "المخاطر واضحة وغير مربكة.",
+      "واجهة النقاط والأرواح والوقت واضحة.",
+      "الصعوبة مناسبة.",
+      "الرسومات جذابة.",
+      "الأصوات مناسبة.",
+      "اللعبة مستقرة ولم تتوقف.",
+      "أرغب في إعادة اللعب."
+    ];
+
+    const decisions = {
+      1: "تحسين شرح هدف اللعبة في شاشة البداية أو إضافة مثال قصير قبل اللعب.",
+      2: "تبسيط أزرار الحركة أو إضافة تدريب سريع على التحكم.",
+      3: "زيادة وضوح جمع الجبن بإضافة مؤثر بصري أو صوتي عند الجمع.",
+      4: "توضيح المخاطر مثل القطط أو الماء برموز أو تعليمات قبل المرحلة.",
+      5: "تكبير عناصر واجهة النقاط والأرواح والوقت أو تغيير ترتيبها لتكون أوضح.",
+      6: "تعديل توازن الصعوبة حسب المرحلة، وتقليل أو زيادة سرعة المخاطر تدريجيًا.",
+      7: "تحسين الرسومات والألوان والشخصيات لتكون أكثر جاذبية للفئة العمرية.",
+      8: "مراجعة الأصوات وإضافة مؤثرات مناسبة للأحداث المهمة داخل اللعبة.",
+      9: "اختبار الأخطاء التقنية وتحسين الاستقرار قبل النسخة النهائية.",
+      10: "إضافة عناصر تزيد الرغبة في إعادة اللعب مثل مراحل إضافية، مكافآت، أو تحديات بسيطة."
+    };
+
+    const ratingRows = document.getElementById("ratingRows");
+    const form = document.getElementById("surveyForm");
+    const toast = document.getElementById("toast");
+    const versionOtherRadio = document.getElementById("versionOtherRadio");
+    const versionOtherWrap = document.getElementById("versionOtherWrap");
+    const versionOtherInput = document.getElementById("versionOther");
+
+    function buildRatingRows() {
+      ratingRows.innerHTML = questions.map((question, index) => {
+        const qNumber = index + 1;
+        const ratingInputs = [1, 2, 3, 4, 5].map(value => `
+          <label title="${value}">
+            <input type="radio" name="q${qNumber}" value="${value}" required />
+            <span>${value}</span>
+          </label>
+        `).join("");
+
+        return `
+          <tr>
+            <td class="number-cell" data-label="#">${qNumber}</td>
+            <td class="question-cell" data-label="السؤال">${question}</td>
+            <td class="rating-cell" data-label="التقييم">
+              <div class="rating-options">${ratingInputs}</div>
+            </td>
+            <td class="notes-cell" data-label="ملاحظات">
+              <input type="text" name="note${qNumber}" placeholder="ملاحظة اختيارية" />
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function getRadioValue(name) {
+      const selected = document.querySelector(`input[name="${name}"]:checked`);
+      return selected ? selected.value : "";
+    }
+
+    function getResponses() {
+      try {
+        return JSON.parse(localStorage.getItem("gameUserTestingResponses") || "[]");
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function setResponses(responses) {
+      localStorage.setItem("gameUserTestingResponses", JSON.stringify(responses));
+    }
+
+    function collectFormData() {
+      const versionChoice = getRadioValue("gameVersion");
+      const gameVersion = versionChoice === "آخر" ? (versionOtherInput.value.trim() || "آخر") : versionChoice;
+      const ratings = {};
+      const notes = {};
+
+      questions.forEach((question, index) => {
+        const qNumber = index + 1;
+        ratings[`q${qNumber}`] = Number(getRadioValue(`q${qNumber}`));
+        notes[`note${qNumber}`] = form.elements[`note${qNumber}`].value.trim();
+      });
+
+      const ratingValues = Object.values(ratings).filter(value => Number.isFinite(value) && value > 0);
+      const average = ratingValues.length ? ratingValues.reduce((a, b) => a + b, 0) / ratingValues.length : 0;
+
+      return {
+        savedAt: new Date().toISOString(),
+        participantCode: document.getElementById("participantCode").value.trim(),
+        ageGroup: document.getElementById("ageGroup").value.trim(),
+        testDate: document.getElementById("testDate").value,
+        gameVersion,
+        testedDifficulty: getRadioValue("testedDifficulty"),
+        duration: document.getElementById("duration").value.trim(),
+        ratings,
+        notes,
+        openQuestions: {
+          likedMost: document.getElementById("open1").value.trim(),
+          needsImprovement: document.getElementById("open2").value.trim(),
+          instructionsEnough: document.getElementById("open3").value.trim(),
+          difficultySuitable: document.getElementById("open4").value.trim(),
+          betterVersionSuggestion: document.getElementById("open5").value.trim()
+        },
+        analysis: {
+          average: Number(average.toFixed(2)),
+          completedQuestions: ratingValues.length
+        }
+      };
+    }
+
+    function classifyAverage(avg) {
+      if (avg >= 4.5) return { text: "ممتاز", css: "success" };
+      if (avg >= 3.5) return { text: "جيد مع تحسينات بسيطة", css: "success" };
+      if (avg >= 2.5) return { text: "مقبول ويحتاج تحسين", css: "warning" };
+      return { text: "يحتاج تحسين واضح", css: "danger" };
+    }
+
+    function renderAnalysis(data, totalStored) {
+      const avg = data.analysis.average;
+      const status = classifyAverage(avg);
+      const lowItems = [];
+
+      questions.forEach((question, index) => {
+        const qNumber = index + 1;
+        const score = data.ratings[`q${qNumber}`];
+        if (score <= 3) {
+          lowItems.push({ qNumber, question, score, decision: decisions[qNumber] });
+        }
+      });
+
+      document.getElementById("analysisBox").style.display = "block";
+      document.getElementById("avgScore").textContent = avg.toFixed(2);
+      document.getElementById("completedQuestions").textContent = data.analysis.completedQuestions;
+      document.getElementById("storedResponses").textContent = totalStored;
+
+      const statusLabel = document.getElementById("statusLabel");
+      statusLabel.textContent = status.text;
+      statusLabel.className = `status ${status.css}`;
+
+      const priorityList = document.getElementById("priorityList");
+      const decisionList = document.getElementById("decisionList");
+
+      if (lowItems.length === 0) {
+        priorityList.innerHTML = "<li>لا توجد نقاط تقييم منخفضة. يمكن التركيز على تحسينات بسيطة وتجربة المستخدم النهائية.</li>";
+        decisionList.innerHTML = "<li>الحفاظ على التصميم الحالي مع اختبار إضافي قبل النسخة النهائية.</li>";
+      } else {
+        priorityList.innerHTML = lowItems.map(item => `<li>السؤال ${item.qNumber}: ${item.question} — التقييم: ${item.score}/5</li>`).join("");
+        decisionList.innerHTML = lowItems.map(item => `<li>${item.decision}</li>`).join("");
+      }
+
+      const openSummaryParts = [];
+      if (data.openQuestions.likedMost) openSummaryParts.push(`نقطة القوة: ${data.openQuestions.likedMost}`);
+      if (data.openQuestions.needsImprovement) openSummaryParts.push(`أهم جانب يحتاج تحسينًا: ${data.openQuestions.needsImprovement}`);
+      if (data.openQuestions.betterVersionSuggestion) openSummaryParts.push(`اقتراح الإصدار الأفضل: ${data.openQuestions.betterVersionSuggestion}`);
+
+      document.getElementById("textSummary").textContent = openSummaryParts.length
+        ? openSummaryParts.join(" | ")
+        : "لم تتم إضافة إجابات مفتوحة كافية، لذلك يعتمد التحليل الحالي على درجات التقييم فقط.";
+    }
+
+    function flattenResponse(response) {
+      const row = {
+        "وقت الحفظ": response.savedAt,
+        "رمز المشارك": response.participantCode,
+        "العمر أو الفئة": response.ageGroup,
+        "تاريخ الاختبار": response.testDate,
+        "إصدار اللعبة": response.gameVersion,
+        "الصعوبة المختبرة": response.testedDifficulty,
+        "مدة التجربة": response.duration,
+        "متوسط التقييم": response.analysis.average,
+        "عدد الأسئلة المقيمة": response.analysis.completedQuestions,
+        "ما أكثر شيء أعجبك في اللعبة؟": response.openQuestions.likedMost,
+        "ما أكثر شيء يحتاج إلى تحسين؟": response.openQuestions.needsImprovement,
+        "هل التعليمات كافية؟": response.openQuestions.instructionsEnough,
+        "هل كانت الصعوبة مناسبة؟": response.openQuestions.difficultySuitable,
+        "ما اقتراحك لإصدار أفضل؟": response.openQuestions.betterVersionSuggestion
+      };
+
+      questions.forEach((question, index) => {
+        const qNumber = index + 1;
+        row[`تقييم ${qNumber} - ${question}`] = response.ratings[`q${qNumber}`];
+        row[`ملاحظات ${qNumber}`] = response.notes[`note${qNumber}`];
+      });
+
+      return row;
+    }
+
+    function toCsv(rows) {
+      if (!rows.length) return "";
+      const headers = Object.keys(flattenResponse(rows[0]));
+      const escapeCsv = value => {
+        const text = value === null || value === undefined ? "" : String(value);
+        return `"${text.replace(/"/g, '""')}"`;
+      };
+      const csvRows = [headers.map(escapeCsv).join(",")];
+      rows.forEach(response => {
+        const flat = flattenResponse(response);
+        csvRows.push(headers.map(header => escapeCsv(flat[header])).join(","));
+      });
+      return "\ufeff" + csvRows.join("\n");
+    }
+
+    function downloadFile(filename, content, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function setTodayIfEmpty() {
+      const dateInput = document.getElementById("testDate");
+      if (!dateInput.value) {
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, "0");
+        const dd = String(today.getDate()).padStart(2, "0");
+        dateInput.value = `${yyyy}-${mm}-${dd}`;
+      }
+    }
+
+    document.addEventListener("change", event => {
+      if (event.target.name === "gameVersion") {
+        const isOther = versionOtherRadio.checked;
+        versionOtherWrap.style.display = isOther ? "block" : "none";
+        versionOtherInput.required = isOther;
+      }
+    });
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+
+      const response = collectFormData();
+      const responses = getResponses();
+      responses.push(response);
+      setResponses(responses);
+      renderAnalysis(response, responses.length);
+      showToast("تم حفظ الإجابة وتحليلها بنجاح");
+    });
+
+    document.getElementById("downloadCsvBtn").addEventListener("click", () => {
+      const responses = getResponses();
+      if (!responses.length) {
+        showToast("لا توجد إجابات محفوظة لتنزيلها");
+        return;
+      }
+      downloadFile("user_testing_survey_responses.csv", toCsv(responses), "text/csv;charset=utf-8");
+    });
+
+    document.getElementById("downloadJsonBtn").addEventListener("click", () => {
+      const responses = getResponses();
+      if (!responses.length) {
+        showToast("لا توجد إجابات محفوظة لتنزيلها");
+        return;
+      }
+      downloadFile("user_testing_survey_responses.json", JSON.stringify(responses, null, 2), "application/json;charset=utf-8");
+    });
+
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      form.reset();
+      document.getElementById("analysisBox").style.display = "none";
+      versionOtherWrap.style.display = "none";
+      versionOtherInput.required = false;
+      setTodayIfEmpty();
+      showToast("تم مسح النموذج الحالي");
+    });
+
+    buildRatingRows();
+    setTodayIfEmpty();
+  </script>
+</body>
+</html>
